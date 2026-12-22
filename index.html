@@ -4,7 +4,7 @@
 header,section,footer,nav{display:flex;align-items:center;gap:10px;padding:0 14px;flex:none}header{height:46px;border-bottom:1px solid #d3dadd;background:white}b{font-size:15px}small{font-size:12px;color:#627278}button{cursor:pointer;background:transparent;color:inherit;font:inherit;border:none;padding:6px 10px;border-radius:3px}button:hover{background:#e5eded}button:disabled{color:#abb4b9;cursor:default}section{height:37px;gap:7px}output{background:white;border:1px solid #cfd7d9;line-height:24px;padding:0 10px;border-radius:2px}#addr{width:75px;text-align:center}#val{flex:1}main{overflow:auto;flex:1;background:white}table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{height:27px;text-align:right;padding:0 9px;border-right:1px solid #dae0e2;border-bottom:1px solid #dae0e2;min-width:48px;background:white}th{font-weight:400;background:#edf1f3;color:#546369;text-align:center;min-width:38px;position:sticky;left:0;z-index:2;font-size:12px}tr:first-child th{top:0;left:auto;z-index:3;height:24px}tr:nth-child(2) td{background:#e2eeed;color:#254e50;font-weight:600;height:32px;position:sticky;top:24px;z-index:1}td.label{text-align:left}.sel{outline:2px solid #14755d;outline-offset:-2px;position:relative}.sel:after{content:'';position:absolute;bottom:0;right:0;background:#14755d;width:5px;height:5px}th.on{background:#cce3dc;color:#135d51}nav{height:38px;border-top:1px solid #cbd4d7;gap:0;overflow-x:auto;white-space:nowrap}nav button{height:100%;padding:0 10px;border-radius:0;border-right:1px solid #dbe1e2}nav .active{background:white;box-shadow:inset 0 -3px #187563;color:#116251;font-weight:600}footer{font-size:12px;height:26px;background:#e6ebed;color:#47595e}em{font:italic 16px Georgia;color:#687980}span{margin-left:auto}#status{color:#14604c}
 tr:nth-child(2) td{background:var(--ink);color:white}nav button{flex:none}td{min-width:45px;padding:0 7px}tr:nth-child(even):not(:nth-child(2)) td{background:#f8fafb}nav{height:46px}nav button{font-size:12px}
 body{height:100dvh;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
-main{min-height:0;min-width:0;overscroll-behavior:contain;touch-action:pinch-zoom}
+main{min-height:0;min-width:0;overscroll-behavior:contain;touch-action:none;-webkit-touch-callout:none}
 header{min-width:0}header button{white-space:nowrap}
 nav{touch-action:pan-x;scrollbar-width:thin}
 section output{min-width:0}
@@ -13,7 +13,7 @@ dialog::backdrop{background:#162c3966}dialog h2{margin:0 0 8px;font-size:17px}di
 .code-row{display:flex;align-items:center;gap:6px}dialog input{min-width:0;flex:1;width:100%;border:1px solid #a4b7bb;padding:9px;border-radius:3px;font:16px monospace;background:white;color:#23343b;user-select:text;text-transform:none}
 dialog button{border:1px solid #bac9cb;background:#fff;white-space:nowrap}dialog button:hover{background:#e5eded}#loadCode{background:#187563;color:white;border-color:#187563}#codeMessage{min-height:18px;font-size:12px;color:#135d51}#codeMessage.error{color:#a32c2c}
 .dialog-foot{display:flex;justify-content:flex-end;margin-top:10px}
-@media(pointer:coarse){header button{min-height:36px}nav button{min-width:65px}#swipeHint{display:inline}}
+@media(pointer:coarse){main table{width:max-content;min-width:100%}header button{min-height:36px}nav button{min-width:65px}#swipeHint{display:inline}}
 @media(max-width:680px){header{height:auto;min-height:76px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:6px 9px}header b{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}header small{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}header span{display:none}header button{font-size:12px;padding:5px 3px;border:1px solid #d3dadd;margin-top:2px}section{padding:0 8px;height:32px}footer{padding:0 8px;gap:5px;height:28px;font-size:10px}nav{padding:0 3px;height:42px}td,th{font-size:12px;height:26px;padding:0 5px}td{min-width:36px}th{min-width:30px}tr:nth-child(2) td{height:29px}#status{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}table{width:max-content;min-width:100%}td.num{width:var(--cell-width);min-width:var(--cell-width);max-width:var(--cell-width);overflow:hidden;text-overflow:ellipsis}}
 @media(max-height:500px) and (orientation:landscape){header{min-height:42px;display:flex}header small{display:none}header span{display:block}header button{margin:0}section{height:30px}nav{height:35px}footer{height:24px}}
 </style>
@@ -175,22 +175,78 @@ $('#loadCode').onclick=()=>{
  message('Loaded. '+data.cleared+' / '+maps.length+' sheets completed.');
 };
 $('#importCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#loadCode').click()}});
-const grid=$('main');let touch=null,pointers=new Set();
-grid.addEventListener('pointerdown',e=>{
- if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;
- pointers.add(e.pointerId);if(pointers.size!==1){touch=null;return}
- touch={id:e.pointerId,x:e.clientX,y:e.clientY};
- try{grid.setPointerCapture(e.pointerId)}catch{}
-});
-grid.addEventListener('pointerup',e=>{
- if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);
- if(!touch||touch.id!==e.pointerId){if(!pointers.size)touch=null;return}
- const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;
+const grid=$('main'),sheet=grid.querySelector('table');
+let sheetZoom=1,gesture=null;
+const minZoom=0.5,maxZoom=2.5;
+function touchPair(touches){
+ const a=touches[0],b=touches[1],r=grid.getBoundingClientRect();
+ return {x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2-r.top,
+  distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))};
+}
+function beginMulti(touches){
+ // Once a second finger touches the sheet, no finger in this gesture
+ // may trigger a player move, even after one of the fingers is lifted.
+ gesture={mode:'multi',pair:touches.length===2?touchPair(touches):null};
+}
+function preventGesture(e){if(e.cancelable)e.preventDefault()}
+grid.addEventListener('touchstart',e=>{
+ preventGesture(e);
+ if(e.touches.length>=2){beginMulti(e.touches);return}
+ if(gesture?.mode==='multi')return;
+ const t=e.touches[0];
+ if(t)gesture={mode:'single',id:t.identifier,x:t.clientX,y:t.clientY};
+},{passive:false});
+grid.addEventListener('touchmove',e=>{
+ preventGesture(e);
+ if(e.touches.length>=2){
+  if(gesture?.mode!=='multi')beginMulti(e.touches);
+  if(e.touches.length!==2){gesture.pair=null;return}
+  const current=touchPair(e.touches),previous=gesture.pair;
+  if(previous){
+   const next=Math.min(maxZoom,Math.max(minZoom,sheetZoom*current.distance/previous.distance));
+   const ratio=next/sheetZoom;
+   // Zoom around the fingers' midpoint, then translate by the midpoint's
+   // movement. Only the table is scaled; header, tabs and controls stay fixed.
+   const left=(grid.scrollLeft+previous.x)*ratio-current.x;
+   const top=(grid.scrollTop+previous.y)*ratio-current.y;
+   if(Math.abs(next-sheetZoom)>0.0001){
+    sheetZoom=next;sheet.style.zoom=String(sheetZoom);
+   }
+   grid.scrollLeft=left;grid.scrollTop=top;
+  }
+  gesture.pair=current;
+ }else if(gesture?.mode==='multi')gesture.pair=null;
+},{passive:false});
+grid.addEventListener('touchend',e=>{
+ preventGesture(e);
+ if(!gesture)return;
+ if(gesture.mode==='multi'){
+  if(e.touches.length===0)gesture=null;
+  else gesture.pair=e.touches.length===2?touchPair(e.touches):null;
+  return;
+ }
+ if(e.touches.length!==0){beginMulti(e.touches);return}
+ const t=[...e.changedTouches].find(t=>t.identifier===gesture.id);
+ const start=gesture;gesture=null;if(!t)return;
+ swipe(t.clientX-start.x,t.clientY-start.y);
+},{passive:false});
+grid.addEventListener('touchcancel',e=>{preventGesture(e);gesture=e.touches.length?{mode:'multi',pair:null}:null},{passive:false});
+function swipe(dx,dy){
  if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
  move(Math.abs(dx)>Math.abs(dy)?(dx>0?1:-1):(dy>0?20:-20));
+}
+// A stylus still works like a single-finger swipe.
+let pen=null;
+grid.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='pen')return;
+ pen={id:e.pointerId,x:e.clientX,y:e.clientY};try{grid.setPointerCapture(e.pointerId)}catch{}
 });
-grid.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);touch=null});
-grid.addEventListener('lostpointercapture',e=>{pointers.delete(e.pointerId);if(touch?.id===e.pointerId)touch=null});
+grid.addEventListener('pointerup',e=>{
+ if(pen?.id!==e.pointerId)return;
+ const start=pen;pen=null;swipe(e.clientX-start.x,e.clientY-start.y);
+});
+grid.addEventListener('pointercancel',e=>{if(pen?.id===e.pointerId)pen=null});
+grid.addEventListener('lostpointercapture',e=>{if(pen?.id===e.pointerId)pen=null});
 window.addEventListener('resize',()=>{
  if(innerWidth<=680)document.documentElement.style.setProperty('--cell-width',Math.max(26,Math.floor((innerWidth-32)/types[data.i][4].split(' ').length))+'px');
  if(s&&cells[s.p])paint();
